@@ -5,40 +5,46 @@ namespace ProvaPub.Services
 {
 	public class OrderService
 	{
-        TestDbContext _ctx;
+        TestDbContext _ctx;		
 
         public OrderService(TestDbContext ctx)
         {
-            _ctx = ctx;
+            _ctx = ctx;            
         }
 
         public async Task<Order> PayOrder(string paymentMethod, decimal paymentValue, int customerId)
 		{
-			if (paymentMethod == "pix")
+            Pagamentos pagamentos = null;
+
+            if (paymentMethod == "pix")
 			{
-				//Faz pagamento...
-			}
+				pagamentos = new Pagamentos(new PagamentoPix());
+            }
 			else if (paymentMethod == "creditcard")
 			{
-				//Faz pagamento...
-			}
+				pagamentos = new Pagamentos(new PagamentoCredCard());
+            }
 			else if (paymentMethod == "paypal")
 			{
-				//Faz pagamento...
-			}
+				pagamentos = new Pagamentos(new PagamentoPayPal());
+            }          
 
-			return await InsertOrder(new Order() //Retorna o pedido para o controller
-            {
+            pagamentos.Executar(paymentValue); // Processa o pagamento
+
+            return await InsertOrder(new Order() //Retorna o pedido para o controller
+            {				
                 Value = paymentValue
             });
-
 
 		}
 
 		public async Task<Order> InsertOrder(Order order)
         {
 			//Insere pedido no banco de dados
-			return (await _ctx.Orders.AddAsync(order)).Entity;
+			order.OrderDate = DateTime.UtcNow; // Define a data do pedido como UTC
+
+            return (await _ctx.Orders.AddAsync(order)).Entity;
         }
-	}
+
+    }
 }

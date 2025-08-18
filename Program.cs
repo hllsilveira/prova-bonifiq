@@ -4,6 +4,10 @@ using ProvaPub.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+//registrando serviços
+Servicos servicos = new Servicos(builder);
+servicos.RegistrarServicos();
+
 // Add services to the container.
 
 builder.Services.AddControllers();
